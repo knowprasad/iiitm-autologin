@@ -38,6 +38,19 @@ function Get-LogPath {
     return (Join-Path (Get-DataDir) 'autologin.log')
 }
 
+function Get-InstanceMutexName {
+    $norm = (Get-DataDir).TrimEnd('\', '/').ToLowerInvariant()
+    $sha  = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($norm)
+        $hash  = $sha.ComputeHash($bytes)
+        $hex   = ([System.BitConverter]::ToString($hash)).Replace('-', '').Substring(0, 16)
+        return "Local\IIITM-AutoLogin-$hex"
+    } finally {
+        $sha.Dispose()
+    }
+}
+
 function Initialize-DataDir {
     $dataDir = Get-DataDir
     if (-not (Test-Path -LiteralPath $dataDir)) {

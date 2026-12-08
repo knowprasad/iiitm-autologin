@@ -117,6 +117,42 @@ try {
     & (Join-Path $scriptsDir 'autologin.ps1') -Silent -Retries 1
     Assert-Equal $LASTEXITCODE 0 'autologin.ps1 exits 0 cleanly when AuthPaused is true'
 
+    # 8. run-hidden.vbs must wait synchronously (, 0, True) so Task Scheduler IgnoreNew prevents overlap
+    $vbsContent = Get-Content -LiteralPath (Join-Path $scriptsDir 'run-hidden.vbs') -Raw
+    Assert-True ($vbsContent -match ',\s*0,\s*True') 'run-hidden.vbs waits for PowerShell completion (, 0, True)'
+    Assert-True (-not ($vbsContent -match ',\s*0,\s*False')) 'run-hidden.vbs does not fire-and-forget (, 0, False)'
+
+    # 9. Single-instance mutex skips concurrent invocation cleanly
+    Clear-AuthPause
+    $mutexName = Get-InstanceMutexName
+    $acquiredEvent = New-Object System.Threading.ManualResetEventSlim($false)
+    $releaseEvent  = New-Object System.Threading.ManualResetEventSlim($false)
+    $holderPS = [PowerShell]::Create()
+    $null = $holderPS.AddScript({
+        param($name, $acq, $rel)
+        $m = New-Object System.Threading.Mutex($false, $name)
+        $got = $m.WaitOne(0, $false)
+        $acq.Set()
+        $rel.Wait()
+        if ($got) { $m.ReleaseMutex() }
+        $m.Dispose()
+    }).AddArgument($mutexName).AddArgument($acquiredEvent).AddArgument($releaseEvent)
+    $asyncHolder = $holderPS.BeginInvoke()
+    $null = $acquiredEvent.Wait(5000)
+
+    try {
+        & (Join-Path $scriptsDir 'autologin.ps1') -Silent -Retries 1
+        Assert-Equal $LASTEXITCODE 0 'Concurrent autologin.ps1 exits 0 when mutex is already held'
+        $logText = Get-Content -LiteralPath (Get-LogPath) -Raw
+        Assert-True ($logText -match 'already in progress') 'Concurrent autologin.ps1 logs single-instance skip message'
+    } finally {
+        $releaseEvent.Set()
+        $holderPS.EndInvoke($asyncHolder)
+        $holderPS.Dispose()
+        $acquiredEvent.Dispose()
+        $releaseEvent.Dispose()
+    }
+
 } finally {
     Remove-Item Env:\IIITM_AUTOLOGIN_DATA_DIR -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $tempDataDir) {

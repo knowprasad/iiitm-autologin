@@ -325,7 +325,7 @@ sophos_logout_request() {
     return 0
 }
 
-do_login() {
+_do_login_inner() {
     local force=0 quiet=0 retries=3 delay=3
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -400,6 +400,32 @@ do_login() {
             fi
         fi
     done
+}
+
+do_login() {
+    local quiet=0 arg
+    for arg in "$@"; do
+        [[ "$arg" == "--quiet" || "$arg" == "-q" ]] && quiet=1
+    done
+
+    ensure_dirs
+    local lock_file rc=0
+    lock_file="$(get_state_dir)/autologin.lock"
+
+    exec 9>"$lock_file"
+    if command -v flock >/dev/null 2>&1; then
+        if ! flock -n 9; then
+            local lock_msg="Another login attempt is already in progress; skipping."
+            log_msg "INFO" "$lock_msg"
+            [[ "$quiet" -eq 0 ]] && printf '%s\n' "$lock_msg"
+            exec 9>&-
+            return 0
+        fi
+    fi
+
+    _do_login_inner "$@" || rc=$?
+    exec 9>&-
+    return "$rc"
 }
 
 do_logout() {

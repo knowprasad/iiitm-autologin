@@ -123,6 +123,13 @@ load_credentials
 assert_eq "$SAVED_USERNAME" "imt_2022001" "Loaded username matches"
 assert_eq "$SAVED_PASSWORD" "$secret_pw" "Loaded password matches with special characters"
 
+# 9. Single-instance lock present in do_login
+if grep -q 'flock -n' "${LINUX_DIR}/iiitm-autologin.sh"; then
+    assert_true "true" "linux/iiitm-autologin.sh uses flock -n single-instance lock"
+else
+    assert_true "false" "linux/iiitm-autologin.sh uses flock -n single-instance lock"
+fi
+
 printf '\nLinux Test Summary: %d passed, %d failed\n' "$passed" "$failed"
 if [[ "$failed" -gt 0 ]]; then
     exit 1
