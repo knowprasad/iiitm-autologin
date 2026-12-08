@@ -34,6 +34,11 @@ case ":${PATH}:" in
         ;;
 esac
 
+# Ensure interactive prompts work even when invoked via `curl ... | bash`
+if [[ ! -t 0 ]] && [[ -r /dev/tty ]]; then
+    exec </dev/tty
+fi
+
 on_campus=0
 if is_portal_reachable; then
     on_campus=1

@@ -33,14 +33,14 @@ function Assert-Equal {
 try {
     Write-Host 'Running Windows automated tests...' -ForegroundColor Cyan
 
-    # 1. AST syntax check on all .ps1 files under windows/scripts
-    $psFiles = Get-ChildItem -LiteralPath $scriptsDir -Filter '*.ps1'
-    Assert-True ($psFiles.Count -ge 6) "Found $($psFiles.Count) PowerShell scripts in windows/scripts"
+    # 1. AST syntax check on root install.ps1 and all .ps1 files under windows/scripts
+    $psFiles = @(Get-Item -LiteralPath (Join-Path $repoRoot 'install.ps1')) + @(Get-ChildItem -LiteralPath $scriptsDir -Filter '*.ps1')
+    Assert-True ($psFiles.Count -ge 7) "Found $($psFiles.Count) PowerShell scripts (root + windows/scripts)"
     foreach ($f in $psFiles) {
         $tokens = $null
         $errors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
-        Assert-Equal $errors.Count 0 "Syntax check clean for $($f.Name)"
+        Assert-Equal $errors.Count 0 "Syntax check clean for $($f.FullName.Substring($repoRoot.Length + 1))"
     }
 
     # Load common.ps1 in isolated temp data dir

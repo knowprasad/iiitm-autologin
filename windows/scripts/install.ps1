@@ -278,7 +278,7 @@ Write-Host ''
 Write-Host 'What happens now:'
 Write-Host '  * Whenever you boot, unlock, wake up, or plug in Ethernet,'
 Write-Host '    Windows signs you in silently in the background.'
-Write-Host '  * You can safely move or delete this downloaded folder;'
-Write-Host "    manage anytime from $(Join-Path (Get-DataDir) 'status.bat')"
-Write-Host '    or status.bat in this folder.'
+Write-Host '  * Quick control panel anytime: press Win + R, paste and run:'
+Write-Host '      %LOCALAPPDATA%\IIITM-AutoLogin\status.bat' -ForegroundColor Cyan
+Write-Host '  * To uninstall later, run %LOCALAPPDATA%\IIITM-AutoLogin\uninstall.bat'
 Write-Host ''

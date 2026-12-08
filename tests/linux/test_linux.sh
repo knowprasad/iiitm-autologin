@@ -41,21 +41,21 @@ assert_true() {
 
 printf 'Running Linux automated tests...\n'
 
-# 1. Verify no CRLF (\r) bytes in any .sh file under linux/ or tests/linux/
-for f in "${LINUX_DIR}/"*.sh "${SCRIPT_DIR}/"*.sh; do
+# 1. Verify no CRLF (\r) bytes in any .sh file under root, linux/, or tests/linux/
+for f in "${REPO_ROOT}/install.sh" "${LINUX_DIR}/"*.sh "${SCRIPT_DIR}/"*.sh; do
     if LC_ALL=C grep -q $'\r' "$f"; then
-        assert_true "false" "No CRLF in $(basename "$f")"
+        assert_true "false" "No CRLF in ${f#${REPO_ROOT}/}"
     else
-        assert_true "true" "No CRLF in $(basename "$f")"
+        assert_true "true" "No CRLF in ${f#${REPO_ROOT}/}"
     fi
 done
 
 # 2. bash -n syntax check on all Linux scripts
-for f in "${LINUX_DIR}/iiitm-autologin.sh" "${LINUX_DIR}/install.sh" "${LINUX_DIR}/uninstall.sh"; do
+for f in "${REPO_ROOT}/install.sh" "${LINUX_DIR}/iiitm-autologin.sh" "${LINUX_DIR}/install.sh" "${LINUX_DIR}/uninstall.sh"; do
     if bash -n "$f"; then
-        assert_true "true" "bash -n syntax check clean for $(basename "$f")"
+        assert_true "true" "bash -n syntax check clean for ${f#${REPO_ROOT}/}"
     else
-        assert_true "false" "bash -n syntax check clean for $(basename "$f")"
+        assert_true "false" "bash -n syntax check clean for ${f#${REPO_ROOT}/}"
     fi
 done
 

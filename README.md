@@ -17,31 +17,44 @@ Every morning when you boot your laptop on campus Ethernet or Wi-Fi:
 
 ---
 
-## Quick Start
+## Quick Start (One-Line Install)
+
+No Python, Node.js, or Git required.
 
 ### Windows (Windows 10 / 11)
 
-No Python, Node, or extra software required.
+Open **PowerShell** and paste:
 
-1. **Download** this repository ([ZIP](https://github.com/knowprasad/iiitm-autologin/archive/refs/heads/main.zip) or `git clone https://github.com/knowprasad/iiitm-autologin.git`) and extract it.
-2. Double-click **`windows\install.bat`**.
-3. Enter your institute LDAP username (e.g., `imt_2022001`) and password (input is hidden).
-4. Choose whether to suppress Windows' captive-portal browser popup (**Default `[Y]`** — see details below).
+```powershell
+irm https://raw.githubusercontent.com/knowprasad/iiitm-autologin/main/install.ps1 | iex
+```
 
-Once installed, scripts are copied to `%LOCALAPPDATA%\IIITM-AutoLogin`, so you can safely move or delete the extracted folder anytime.
+1. Enter your institute LDAP username (e.g., `imt_2022001`) and password (typing is hidden).
+2. Choose whether to suppress Windows' captive-portal browser popup (**Default `[Y]`** — see details below).
+3. Anytime later, press **`Win + R`** and run `%LOCALAPPDATA%\IIITM-AutoLogin\status.bat` to open the control panel.
 
 ### Linux (Ubuntu, Fedora, Arch, Debian, etc.)
 
-Requires only `bash` and `curl` (already installed on almost every distro).
+Open **Terminal** and paste:
 
 ```bash
-git clone https://github.com/knowprasad/iiitm-autologin.git
-cd iiitm-autologin
-chmod +x linux/install.sh linux/uninstall.sh linux/iiitm-autologin.sh
-./linux/install.sh
+curl -fsSL https://raw.githubusercontent.com/knowprasad/iiitm-autologin/main/install.sh | bash
 ```
 
 Ensure `~/.local/bin` is on your `PATH` (the installer prints a reminder if needed).
+
+---
+
+### Prefer to inspect before running?
+
+- **Windows:** [Download ZIP](https://github.com/knowprasad/iiitm-autologin/archive/refs/heads/main.zip) (or `git clone https://github.com/knowprasad/iiitm-autologin.git`), extract, inspect the scripts, and double-click **`windows\install.bat`**.
+- **Linux:**
+  ```bash
+  git clone https://github.com/knowprasad/iiitm-autologin.git
+  cd iiitm-autologin
+  chmod +x linux/install.sh linux/uninstall.sh linux/iiitm-autologin.sh
+  ./linux/install.sh
+  ```
 
 ---
 
