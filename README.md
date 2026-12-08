@@ -1,5 +1,8 @@
 # iiitm-autologin
 
+[![Release](https://img.shields.io/github/v/release/knowprasad/iiitm-autologin?color=0F6E72)](https://github.com/knowprasad/iiitm-autologin/releases/latest)
+[![Installs](https://img.shields.io/github/downloads/knowprasad/iiitm-autologin/total?label=installs&color=0F6E72)](https://github.com/knowprasad/iiitm-autologin/releases)
+
 Silent, zero-dependency campus captive portal auto-login for **ABV-IIITM Gwalior** (`https://gateway.iiitm.ac.in:8090/httpclient.html`) on **Windows** and **Linux**.
 
 ---
@@ -107,8 +110,25 @@ iiitm-autologin logs             # View recent log entries
 
 ## Uninstall
 
-- **Windows:** Double-click **`windows\uninstall.bat`** (or `%LOCALAPPDATA%\IIITM-AutoLogin\uninstall.bat`). Removes the Scheduled Task, restores `EnableActiveProbing = 1` if modified, and deletes `%LOCALAPPDATA%\IIITM-AutoLogin`.
-- **Linux:** Run `./linux/uninstall.sh`. Removes the `systemd --user` service/timer, NetworkManager hook & popup drop-in, binary, credentials, and logs.
+- **Windows:** Press **`Win + R`** and run `%LOCALAPPDATA%\IIITM-AutoLogin\uninstall.bat` (or double-click `windows\uninstall.bat`). Removes the Scheduled Task, restores `EnableActiveProbing = 1` if modified, and deletes `%LOCALAPPDATA%\IIITM-AutoLogin`.
+- **Linux:** Run the one-line uninstaller:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/knowprasad/iiitm-autologin/main/linux/uninstall.sh | bash
+  ```
+  *(Or `./linux/uninstall.sh` from a cloned repo.)* Removes the `systemd --user` service/timer, NetworkManager hook & popup drop-in, binary, credentials, and logs.
+
+---
+
+## FAQ & Troubleshooting
+
+- **Does this work on campus Wi-Fi as well as Ethernet?**
+  Yes — both use `gateway.iiitm.ac.in:8090` with your institute LDAP account. The background task triggers automatically on both Ethernet and Wi-Fi connections.
+- **What happens if I change my institute LDAP password?**
+  After **2 consecutive rejected logins**, auto-login automatically pauses so your campus account never gets locked out. Open **`status.bat` → Option 3** (Windows) or run **`iiitm-autologin set-credentials`** (Linux) to update your password and resume.
+- **How do I update to the latest version?**
+  Re-run the 1-line install command for your OS; your setup updates cleanly in place.
+- **Is this safe and private?**
+  Yes. There is **zero telemetry or tracking** inside the scripts, credentials are encrypted locally via Windows DPAPI or Linux Secret Service (`chmod 600` fallback), requests only go to `https://gateway.iiitm.ac.in:8090/login.xml` with strict TLS verification, and single-instance locks (`Mutex` on Windows, `flock` on Linux) prevent overlapping sign-in attempts.
 
 ---
 

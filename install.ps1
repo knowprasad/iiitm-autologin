@@ -20,16 +20,29 @@ if ($null -ne $localInstaller) {
     exit $LASTEXITCODE
 }
 
-$ref = if (-not [string]::IsNullOrWhiteSpace($env:IIITM_AUTOLOGIN_REF)) { $env:IIITM_AUTOLOGIN_REF } else { 'main' }
-$zipUrl = "https://github.com/knowprasad/iiitm-autologin/archive/refs/heads/$ref.zip"
-$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("iiitm-autologin-setup-" + [guid]::NewGuid().ToString('N'))
-$zipPath = Join-Path $tempRoot 'repo.zip'
+$tempRoot   = Join-Path ([System.IO.Path]::GetTempPath()) ("iiitm-autologin-setup-" + [guid]::NewGuid().ToString('N'))
+$zipPath    = Join-Path $tempRoot 'package.zip'
 $extractDir = Join-Path $tempRoot 'src'
 
 try {
     New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
-    Write-Host "Downloading iiitm-autologin ($ref)..." -ForegroundColor Cyan
-    Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 30
+
+    if (-not [string]::IsNullOrWhiteSpace($env:IIITM_AUTOLOGIN_REF)) {
+        $ref    = $env:IIITM_AUTOLOGIN_REF
+        $zipUrl = "https://github.com/knowprasad/iiitm-autologin/archive/refs/heads/$ref.zip"
+        Write-Host "Downloading iiitm-autologin ($ref)..." -ForegroundColor Cyan
+        Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 30
+    } else {
+        $releaseUrl  = 'https://github.com/knowprasad/iiitm-autologin/releases/latest/download/iiitm-autologin-windows.zip'
+        $fallbackUrl = 'https://github.com/knowprasad/iiitm-autologin/archive/refs/heads/main.zip'
+        Write-Host 'Downloading iiitm-autologin (latest release)...' -ForegroundColor Cyan
+        try {
+            Invoke-WebRequest -Uri $releaseUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 30
+        } catch {
+            Write-Host 'Release asset unavailable; falling back to main branch...' -ForegroundColor Yellow
+            Invoke-WebRequest -Uri $fallbackUrl -OutFile $zipPath -UseBasicParsing -TimeoutSec 30
+        }
+    }
 
     Write-Host 'Extracting installer...' -ForegroundColor Cyan
     Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force

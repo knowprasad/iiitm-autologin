@@ -10,6 +10,11 @@ NM_DISPATCHER="/etc/NetworkManager/dispatcher.d/90-iiitm-autologin"
 
 printf '\n=== Uninstalling IIITM-AutoLogin (Linux) ===\n\n'
 
+# Ensure interactive prompts work even when invoked via `curl ... | bash`
+if [[ ! -t 0 ]] && [[ -r /dev/tty ]]; then
+    exec </dev/tty
+fi
+
 if command -v systemctl >/dev/null 2>&1; then
     systemctl --user disable --now iiitm-autologin.timer >/dev/null 2>&1 || true
     systemctl --user disable --now iiitm-autologin.service >/dev/null 2>&1 || true
