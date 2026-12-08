@@ -1,0 +1,10 @@
+*.log
+*.log.old
+*.xml
+credentials
+credentials.*
+state.json
+state.env
+.env
+.DS_Store
+Thumbs.db
