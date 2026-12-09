@@ -33,9 +33,9 @@ function Assert-Equal {
 try {
     Write-Host 'Running Windows automated tests...' -ForegroundColor Cyan
 
-    # 1. AST syntax check on root install.ps1 and all .ps1 files under windows/scripts
-    $psFiles = @(Get-Item -LiteralPath (Join-Path $repoRoot 'install.ps1')) + @(Get-ChildItem -LiteralPath $scriptsDir -Filter '*.ps1')
-    Assert-True ($psFiles.Count -ge 7) "Found $($psFiles.Count) PowerShell scripts (root + windows/scripts)"
+    # 1. AST syntax check on root install.ps1 / uninstall.ps1 and all .ps1 files under windows/scripts
+    $psFiles = @(Get-Item -LiteralPath (Join-Path $repoRoot 'install.ps1')) + @(Get-Item -LiteralPath (Join-Path $repoRoot 'uninstall.ps1')) + @(Get-ChildItem -LiteralPath $scriptsDir -Filter '*.ps1')
+    Assert-True ($psFiles.Count -ge 9) "Found $($psFiles.Count) PowerShell scripts (root + windows/scripts)"
     foreach ($f in $psFiles) {
         $tokens = $null
         $errors = $null
@@ -152,6 +152,14 @@ try {
         $acquiredEvent.Dispose()
         $releaseEvent.Dispose()
     }
+
+    # 10. User PATH string add/remove helpers (idempotent, case-insensitive, preserves other entries)
+    $p1 = Add-PathEntryString -PathString 'C:\Tools;D:\Apps' -Entry 'C:\Users\me\AppData\Local\IIITM-AutoLogin\bin'
+    Assert-Equal $p1 'C:\Tools;D:\Apps;C:\Users\me\AppData\Local\IIITM-AutoLogin\bin' 'Add-PathEntryString appends new directory'
+    $p2 = Add-PathEntryString -PathString $p1 -Entry 'c:\users\me\appdata\local\iiitm-autologin\bin\'
+    Assert-Equal $p2 $p1 'Add-PathEntryString does not duplicate on case/trailing-slash difference'
+    $p3 = Remove-PathEntryString -PathString $p1 -Entry 'C:\Users\me\AppData\Local\IIITM-AutoLogin\bin\'
+    Assert-Equal $p3 'C:\Tools;D:\Apps' 'Remove-PathEntryString removes target and preserves all other entries'
 
 } finally {
     Remove-Item Env:\IIITM_AUTOLOGIN_DATA_DIR -ErrorAction SilentlyContinue

@@ -26,6 +26,10 @@ function Get-AppDir {
     return (Join-Path (Get-DataDir) 'app')
 }
 
+function Get-BinDir {
+    return (Join-Path (Get-DataDir) 'bin')
+}
+
 function Get-CredPath {
     return (Join-Path (Get-DataDir) 'credentials.xml')
 }
@@ -476,5 +480,90 @@ function Get-NcsiActiveProbingValue {
         return [int]$props.EnableActiveProbing
     } catch {
         return $null
+    }
+}
+
+function Add-PathEntryString {
+    param(
+        [AllowNull()]
+        [AllowEmptyString()]
+        [string]$PathString,
+        [Parameter(Mandatory = $true)]
+        [string]$Entry
+    )
+
+    $normTarget = $Entry.Trim().TrimEnd('\', '/')
+    $items = New-Object System.Collections.Generic.List[string]
+    $seen  = $false
+
+    if (-not [string]::IsNullOrWhiteSpace($PathString)) {
+        foreach ($part in ($PathString -split ';')) {
+            $trimmed = $part.Trim()
+            if ([string]::IsNullOrWhiteSpace($trimmed)) { continue }
+            if ($trimmed.TrimEnd('\', '/').Equals($normTarget, [System.StringComparison]::OrdinalIgnoreCase)) {
+                if (-not $seen) {
+                    $items.Add($trimmed)
+                    $seen = $true
+                }
+            } else {
+                $items.Add($trimmed)
+            }
+        }
+    }
+
+    if (-not $seen) {
+        $items.Add($normTarget)
+    }
+    return ($items -join ';')
+}
+
+function Remove-PathEntryString {
+    param(
+        [AllowNull()]
+        [AllowEmptyString()]
+        [string]$PathString,
+        [Parameter(Mandatory = $true)]
+        [string]$Entry
+    )
+
+    $normTarget = $Entry.Trim().TrimEnd('\', '/')
+    $items = New-Object System.Collections.Generic.List[string]
+
+    if (-not [string]::IsNullOrWhiteSpace($PathString)) {
+        foreach ($part in ($PathString -split ';')) {
+            $trimmed = $part.Trim()
+            if ([string]::IsNullOrWhiteSpace($trimmed)) { continue }
+            if (-not $trimmed.TrimEnd('\', '/').Equals($normTarget, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $items.Add($trimmed)
+            }
+        }
+    }
+
+    return ($items -join ';')
+}
+
+function Add-UserPathEntry {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Directory
+    )
+
+    $current = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $updated = Add-PathEntryString -PathString $current -Entry $Directory
+    if ($updated -ne $current) {
+        [Environment]::SetEnvironmentVariable('Path', $updated, 'User')
+    }
+}
+
+function Remove-UserPathEntry {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Directory
+    )
+
+    $current = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $updated = Remove-PathEntryString -PathString $current -Entry $Directory
+    if ($updated -ne $current) {
+        [Environment]::SetEnvironmentVariable('Path', $updated, 'User')
     }
 }

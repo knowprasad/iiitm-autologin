@@ -35,6 +35,14 @@ if ($state.NcsiModifiedByUs -or ($ncsiVal -eq 0)) {
     }
 }
 
+$binDir = Get-BinDir
+try {
+    Remove-UserPathEntry -Directory $binDir
+    Write-Host "[OK] Cleaned User PATH entry ($binDir)." -ForegroundColor Green
+} catch {
+    Write-Host "[WARN] Could not clean User PATH: $($_.Exception.Message)" -ForegroundColor Yellow
+}
+
 $dataDir = Get-DataDir
 if (Test-Path -LiteralPath $dataDir) {
     $currentScriptDir = (Resolve-Path -LiteralPath $PSScriptRoot).Path

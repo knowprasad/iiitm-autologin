@@ -82,7 +82,8 @@ function Install-AppFiles {
         'run-hidden.vbs',
         'toggle-popup.ps1',
         'status.ps1',
-        'uninstall.ps1'
+        'uninstall.ps1',
+        'cli.ps1'
     )
 
     foreach ($file in $filesToCopy) {
@@ -90,6 +91,14 @@ function Install-AppFiles {
         $dst = Join-Path $appDir $file
         Copy-Item -LiteralPath $src -Destination $dst -Force
     }
+
+    $binDir = Get-BinDir
+    if (-not (Test-Path -LiteralPath $binDir)) {
+        New-Item -ItemType Directory -Path $binDir -Force | Out-Null
+    }
+    $cliCmd = "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0..\app\cli.ps1`" %*`r`n"
+    Set-Content -LiteralPath (Join-Path $binDir 'iiitm-autologin.cmd') -Value $cliCmd -Encoding ASCII -NoNewline
+    Add-UserPathEntry -Directory $binDir
 
     $statusBat = "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0app\status.ps1`"`r`n"
     $uninstallBat = "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0app\uninstall.ps1`"`r`npause`r`n"
@@ -276,9 +285,10 @@ Write-Host "Installed folder : $(Get-DataDir)"
 Write-Host "Task name        : $($script:TaskName) (runs silently, no window)"
 Write-Host ''
 Write-Host 'What happens now:'
-Write-Host '  * Whenever you boot, unlock, wake up, or plug in Ethernet,'
+Write-Host '  * Whenever you boot, unlock, wake up, or plug in Ethernet/Wi-Fi,'
 Write-Host '    Windows signs you in silently in the background.'
-Write-Host '  * Quick control panel anytime: press Win + R, paste and run:'
-Write-Host '      %LOCALAPPDATA%\IIITM-AutoLogin\status.bat' -ForegroundColor Cyan
-Write-Host '  * To uninstall later, run %LOCALAPPDATA%\IIITM-AutoLogin\uninstall.bat'
+Write-Host '  * In any new terminal (PowerShell or CMD), you can run:'
+Write-Host '      iiitm-autologin status' -ForegroundColor Cyan
+Write-Host '      iiitm-autologin uninstall' -ForegroundColor Cyan
+Write-Host '  * Or press Win + R and run %LOCALAPPDATA%\IIITM-AutoLogin\status.bat'
 Write-Host ''

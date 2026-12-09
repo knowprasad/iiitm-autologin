@@ -77,12 +77,15 @@ You can **flip this choice anytime** via **`windows\status.bat` (Option 4)** on 
 ## Everyday Management
 
 ### Windows
-Double-click **`windows\status.bat`** (or `%LOCALAPPDATA%\IIITM-AutoLogin\status.bat`) to open the interactive control panel:
-- `[1]` Sign in now (force)
-- `[2]` Sign out
-- `[3]` Update username / password (also resets the lockout protection)
-- `[4]` Toggle Windows browser-popup suppression
-- `[5]` View full log
+Open any new **PowerShell** or **CMD** window and run:
+```powershell
+iiitm-autologin status           # Interactive dashboard (login, logout, update password, toggle popup)
+iiitm-autologin login --force    # Sign in right now
+iiitm-autologin logout           # Sign out of campus firewall
+iiitm-autologin logs             # View recent log entries
+iiitm-autologin uninstall        # Cleanly uninstall and restore settings
+```
+*(Or press **`Win + R`** and run `%LOCALAPPDATA%\IIITM-AutoLogin\status.bat`.)*
 
 ### Linux
 ```bash
@@ -110,7 +113,11 @@ iiitm-autologin logs             # View recent log entries
 
 ## Uninstall
 
-- **Windows:** Press **`Win + R`** and run `%LOCALAPPDATA%\IIITM-AutoLogin\uninstall.bat` (or double-click `windows\uninstall.bat`). Removes the Scheduled Task, restores `EnableActiveProbing = 1` if modified, and deletes `%LOCALAPPDATA%\IIITM-AutoLogin`.
+- **Windows:** Run `iiitm-autologin uninstall` in any terminal (or use the one-line uninstaller below):
+  ```powershell
+  irm https://raw.githubusercontent.com/knowprasad/iiitm-autologin/main/uninstall.ps1 | iex
+  ```
+  *(Or press **`Win + R`** and run `%LOCALAPPDATA%\IIITM-AutoLogin\uninstall.bat`.)* Removes the Scheduled Task, cleans your User `PATH`, restores `EnableActiveProbing = 1` if modified, and deletes `%LOCALAPPDATA%\IIITM-AutoLogin`.
 - **Linux:** Run the one-line uninstaller:
   ```bash
   curl -fsSL https://raw.githubusercontent.com/knowprasad/iiitm-autologin/main/linux/uninstall.sh | bash
