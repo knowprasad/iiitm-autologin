@@ -22,8 +22,13 @@ printf '\n============================================================\n'
 printf '   ABV-IIITM Gwalior Campus Auto-Login Installer (Linux)\n'
 printf '============================================================\n\n'
 
-mkdir -p "$BIN_DIR"
+UNINSTALL_SCRIPT="${SCRIPT_DIR}/uninstall.sh"
+SHARE_DIR="${HOME}/.local/share/iiitm-autologin"
+mkdir -p "$BIN_DIR" "$SHARE_DIR"
 install -m 755 "$CORE_SCRIPT" "$INSTALLED_BIN"
+if [[ -f "$UNINSTALL_SCRIPT" ]]; then
+    install -m 755 "$UNINSTALL_SCRIPT" "${SHARE_DIR}/uninstall.sh"
+fi
 printf '[OK] Installed CLI to %s\n' "$INSTALLED_BIN"
 
 case ":${PATH}:" in

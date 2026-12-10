@@ -54,6 +54,6 @@ if [[ -f "${CONFIG_DIR}/config" ]]; then
 fi
 
 rm -f "$BIN_PATH"
-rm -rf "$CONFIG_DIR" "$STATE_DIR"
+rm -rf "${HOME}/.local/share/iiitm-autologin" "$CONFIG_DIR" "$STATE_DIR"
 printf '[OK] Removed binary, configuration, credentials, and logs.\n'
 printf '\nUninstall complete.\n'

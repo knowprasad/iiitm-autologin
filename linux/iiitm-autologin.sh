@@ -557,6 +557,14 @@ do_logs() {
     fi
 }
 
+do_uninstall() {
+    local installed_uninstall="${HOME}/.local/share/iiitm-autologin/uninstall.sh"
+    if [[ -x "$installed_uninstall" ]]; then
+        exec "$installed_uninstall"
+    fi
+    curl -fsSL "https://raw.githubusercontent.com/knowprasad/iiitm-autologin/main/linux/uninstall.sh" | bash
+}
+
 usage() {
     cat <<'EOF'
 Usage: iiitm-autologin <command> [options]
@@ -568,6 +576,7 @@ Commands:
   set-credentials             Update saved LDAP username and password
   toggle-popup                Toggle NetworkManager captive-portal popup suppression
   logs                        Show recent log entries
+  uninstall                   Uninstall IIITM-AutoLogin and restore settings
   help                        Show this help message
 EOF
 }
@@ -582,6 +591,7 @@ main() {
         set-credentials) do_set_credentials "$@" ;;
         toggle-popup) do_toggle_popup "$@" ;;
         logs) do_logs "$@" ;;
+        uninstall) do_uninstall "$@" ;;
         help|--help|-h) usage ;;
         *)
             printf 'Unknown command: %s\n\n' "$cmd" >&2

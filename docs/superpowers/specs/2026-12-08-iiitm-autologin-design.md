@@ -3,15 +3,15 @@
 ## 1. Intent & Why
 On the ABV-IIITM Gwalior campus network (`lan.iiitm.ac.in`), the Sophos Firewall captive portal (`https://gateway.iiitm.ac.in:8090/httpclient.html`) drops sessions after shutdown or inactivity. When a laptop boots or reconnects, the OS connectivity check detects the redirect and automatically launches the default browser—causing restored tabs to reload before authentication and get overwritten by the login page.
 
-**Goal:** A zero-friction, silent, automatic campus login tool for **Windows and Linux** that any IIITM student can install, inspect, update, and cleanly uninstall without technical setup—safe to share publicly on GitHub or as a `.zip`.
+**Goal:** A zero-friction, silent, automatic campus login tool for **Windows, macOS, and Linux** that any IIITM student can install, inspect, update, and cleanly uninstall without technical setup—safe to share publicly on GitHub or as a `.zip`.
 
 ## 2. Goals, Non-Goals & Anti-Goals
 - **Goals:**
   - Silent background login in <1 second on boot, logon, wake, network reconnect, and periodic safety checks.
   - Default-ON captive-portal browser popup suppression on both Windows and Linux, with an opt-out choice and plain-language trade-off explanation during install (and toggleable anytime later).
-  - Zero external runtime dependencies (native PowerShell 5.1 + `.bat` on Windows; Bash + `curl` on Linux).
+  - Zero external runtime dependencies (native PowerShell 5.1 + `.bat` on Windows; Bash 3.2 + Keychain + `launchd` on macOS; Bash + `curl` on Linux).
   - Clean product UX: 1-step install, interactive status/control panel, password update, and 1-step full uninstall that restores every OS setting it changed.
-- **Non-Goals:** macOS support (can be added in a future version), bypassing campus authentication rules, GUI installer executable.
+- **Non-Goals:** Bypassing campus authentication rules, signed GUI installer executable.
 - **Anti-Goals (hard rules):**
   - **Never store credentials inside the repo/project folder**—sharing the folder must never risk leaking passwords.
   - **Never disable TLS verification**—credentials are only ever sent to the verified `https://gateway.iiitm.ac.in:8090/login.xml` certificate, preventing off-campus credential theft.
@@ -45,7 +45,12 @@ On the ABV-IIITM Gwalior campus network (`lan.iiitm.ac.in`), the Sophos Firewall
 - **Entry points:**
   - `install.sh` — Installs `iiitm-autologin` CLI to `~/.local/bin/iiitm-autologin`, prompts for credentials (stored in GNOME Keyring/KWallet via `secret-tool` if available, else `~/.config/iiitm-autologin/credentials` with `chmod 600` + clear notice), explains and optionally disables NetworkManager's captive-portal browser popup via reversible drop-in `/etc/NetworkManager/conf.d/99-iiitm-no-captive-popup.conf` (`[connectivity]\nenabled=false`, default `[Y]` with `[N]` opt-out), installs a `systemd --user` service + 15-minute timer, and (if NetworkManager + `sudo` accepted) adds `/etc/NetworkManager/dispatcher.d/90-iiitm-autologin` to trigger the user service instantaneously on interface `up`.
   - `iiitm-autologin` CLI subcommands: `login [--force]`, `logout`, `status`, `set-credentials`, `toggle-popup`, `logs`.
-  - `uninstall.sh` — Removes user service/timer, removes NM dispatcher & connectivity drop-in (if added), deletes installed files, and optionally wipes stored credentials.
+  - `uninstall.sh` — Removes user service/timer, removes NM dispatcher & connectivity drop-in (if added), deletes installed files, and wipes stored credentials.
+
+### macOS (`macos/`, added in `v1.2.0`)
+- **Entry points:**
+  - Universal root `install.sh` / `uninstall.sh` auto-detects `Darwin` vs `Linux`.
+  - `macos/install.sh` (Bash 3.2 + BSD compatible) installs `iiitm-autologin` to `~/.local/bin/iiitm-autologin`, stores password encrypted in **macOS Login Keychain** (`security add-generic-password -U ... -T /usr/bin/security`), installs `~/Library/LaunchAgents/in.ac.iiitm.autologin.plist` (`LimitLoadToSessionType = Aqua`, `RunAtLoad`, 15-minute `StartInterval`, `WatchPaths` on `/var/run/resolv.conf` and `NetworkInterfaces.plist`), and offers default-ON `Captive Network Assistant` suppression (`sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.captive.control Active -bool false`).
 
 ## 6. Repository Layout & Verification
 - **Local path:** `C:\Users\shubh\.gemini\antigravity\scratch\iiitm-autologin`
